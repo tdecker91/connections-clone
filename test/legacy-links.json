@@ -1,0 +1,125 @@
+{
+  "example": {
+    "encoded": "BkNvbG9ycwNSZWQEQmx1ZQVHcmVlbgZZZWxsb3cHQW5pbWFscwNDYXQDRG9nBEJpcmQERmlzaAZGcnVpdHMFQXBwbGUGT3JhbmdlBkJhbmFuYQVHcmFwZQZTcG9ydHMGU29jY2VyBlRlbm5pcwhCYXNlYmFsbApCYXNrZXRiYWxs",
+    "categories": [
+      {
+        "title": "Colors",
+        "words": [
+          "Red",
+          "Blue",
+          "Green",
+          "Yellow"
+        ]
+      },
+      {
+        "title": "Animals",
+        "words": [
+          "Cat",
+          "Dog",
+          "Bird",
+          "Fish"
+        ]
+      },
+      {
+        "title": "Fruits",
+        "words": [
+          "Apple",
+          "Orange",
+          "Banana",
+          "Grape"
+        ]
+      },
+      {
+        "title": "Sports",
+        "words": [
+          "Soccer",
+          "Tennis",
+          "Baseball",
+          "Basketball"
+        ]
+      }
+    ]
+  },
+  "unicode": {
+    "encoded": "CkVtb2ppIPCfjokE8J-NjgTwn5C2A-KtkAbinaTvuI8HQWNjZW50cwVjYWbDqQZuYcOvdmUJamFsYXBlw7FvBFpvw6sHU3ltYm9scwPimaACz4ACwr0D4oaSBUthbmppBuaXpeacrAPmsLQD54GrA-acqA",
+    "categories": [
+      {
+        "title": "Emoji 🎉",
+        "words": [
+          "🍎",
+          "🐶",
+          "⭐",
+          "❤️"
+        ]
+      },
+      {
+        "title": "Accents",
+        "words": [
+          "café",
+          "naïve",
+          "jalapeño",
+          "Zoë"
+        ]
+      },
+      {
+        "title": "Symbols",
+        "words": [
+          "♠",
+          "π",
+          "½",
+          "→"
+        ]
+      },
+      {
+        "title": "Kanji",
+        "words": [
+          "日本",
+          "水",
+          "火",
+          "木"
+        ]
+      }
+    ]
+  },
+  "awkward": {
+    "encoded": "Cl9fXyAmIFNvbnMDQV9CBEYqKksIPGI-eDwvYj4DInEiB1BocmFzZXMQT25jZSB1cG9uIGEgdGltZQtSb2NrICYgUm9sbBRTdXBlcmNhbGlmcmFnaWxpc3RpYwRJdCdzBUR1cGVzBEJhc3MERHJ1bQRIb3JuBUZsdXRlBEZpc2gEQmFzcwNDb2QDRWVsA1JheQ",
+    "categories": [
+      {
+        "title": "___ & Sons",
+        "words": [
+          "A_B",
+          "F**K",
+          "<b>x</b>",
+          "\"q\""
+        ]
+      },
+      {
+        "title": "Phrases",
+        "words": [
+          "Once upon a time",
+          "Rock & Roll",
+          "Supercalifragilistic",
+          "It's"
+        ]
+      },
+      {
+        "title": "Dupes",
+        "words": [
+          "Bass",
+          "Drum",
+          "Horn",
+          "Flute"
+        ]
+      },
+      {
+        "title": "Fish",
+        "words": [
+          "Bass",
+          "Cod",
+          "Eel",
+          "Ray"
+        ]
+      }
+    ]
+  }
+}
