@@ -1,5 +1,6 @@
 import { DIFFICULTY_ORDER } from './codec.js'
-import { showToast } from './toast.js'
+import { breakHeart, confetti } from './flourishes.js'
+import { clearToast, showToast } from './toast.js'
 
 const MAX_MISTAKES = 4
 const EMOJI = { yellow: '🟨', green: '🟩', blue: '🟦', purple: '🟪' }
@@ -55,7 +56,8 @@ function animate(el, keyframes, options) {
 }
 
 // Applies a DOM change, then slides the tiles from where they were to where they are.
-function slide(tiles, change) {
+// With `tumble` they also lift and tilt on the way, landing one after another.
+function slide(tiles, change, tumble = false) {
   const before = tiles.map(t => t.el.getBoundingClientRect())
   change()
   return Promise.all(tiles.map(({ el }, i) => {
@@ -63,7 +65,10 @@ function slide(tiles, change) {
     const dx = before[i].left - after.left
     const dy = before[i].top - after.top
     if (!dx && !dy) return
-    return animate(el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420 })
+    const lift = { transform: `translate(${dx / 2}px, ${dy / 2 - 14}px) rotate(${dx > 0 ? -5 : 5}deg) scale(.92)` }
+    return animate(el,
+      [{ transform: `translate(${dx}px, ${dy}px)` }, ...(tumble ? [lift] : []), { transform: 'none' }],
+      { duration: 420, delay: tumble ? i * 12 : 0 })
   }))
 }
 
@@ -190,6 +195,7 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
     const left = MAX_MISTAKES - mistakes
     $('#mistakes-label').textContent = `${left} ${left === 1 ? 'mistake' : 'mistakes'} remaining`
     root.querySelectorAll('.heart').forEach((heart, i) => heart.classList.toggle('used', i >= left))
+    $('.hearts').classList.toggle('last', left === 1)
   }
 
   function toggle(tile) {
@@ -207,6 +213,7 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
       showToast('Already guessed!')
       return
     }
+    clearToast() // the last guess's message no longer applies
     guesses.push(selected)
     save() // before animating, so refreshing now can't undo the guess
 
@@ -230,13 +237,19 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
   }
 
   async function onCorrect(category, guess) {
-    await solve(category, guess)
+    await solve(category, guess, true)
     if (!alive || unsolved.length) return
+    board.querySelectorAll('.solved').forEach((bar, i) => {
+      confetti(bar, bar.dataset.color, 14)
+      animate(bar, [{ transform: 'none' }, { transform: 'translateY(-12px)' }, { transform: 'none' }],
+        { duration: 420, delay: i * 100 })
+    })
     showToast(WIN_MESSAGES[mistakes], { duration: 2500 })
     showResults('You found all four groups!')
   }
 
   async function onWrong(guess, oneAway) {
+    breakHeart(root.querySelectorAll('.heart')[MAX_MISTAKES - 1 - mistakes])
     mistakes++
     const lost = mistakes === MAX_MISTAKES
     if (!lost) showToast(oneAway ? 'One away…' : 'Not quite!', { duration: oneAway ? 3500 : 2000 })
@@ -256,7 +269,7 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
   }
 
   // Slides the four tiles into the top free row, then merges them into a coloured bar.
-  async function solve(category, group) {
+  async function solve(category, group, earned = false) {
     const rest = tiles.filter(t => !group.includes(t))
     await slide(tiles, () => {
       tiles = [...group, ...rest]
@@ -264,16 +277,32 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
     })
     if (!alive) return
 
+    // Rush together, then pop out as one bar.
+    const boardBox = board.getBoundingClientRect()
+    await Promise.all(group.map(({ el }) => {
+      const box = el.getBoundingClientRect()
+      const toMiddle = boardBox.left + boardBox.width / 2 - (box.left + box.width / 2)
+      return animate(el, [
+        { transform: 'none' },
+        { transform: `translateX(${toMiddle * -0.05}px)`, offset: 0.4 },
+        { transform: `translateX(${toMiddle * 0.5}px)` },
+      ], { duration: 240, easing: 'ease-in' })
+    }))
+    if (!alive) return
+
     const bar = placeBar(category, group)
+    bar.classList.add('fresh')
+    if (earned) confetti(bar, category.color, 16)
     await animate(bar, [
-      { transform: 'scale(.96)', opacity: 0.6 }, { transform: 'scale(1.04)', opacity: 1 }, { transform: 'none' },
-    ], { duration: 380 })
+      { transform: 'scaleX(.6)' }, { transform: 'scale(1.03, 1.08)', offset: 0.5 }, { transform: 'none' },
+    ], { duration: 420 })
   }
 
   // Swaps a group's tiles for its coloured bar, below any earlier bars.
   function placeBar(category, group) {
     const bar = document.createElement('div')
     bar.className = `solved ${category.color}`
+    bar.dataset.color = category.color
     bar.setAttribute('role', 'status')
     const title = document.createElement('h2')
     title.textContent = category.title
@@ -317,7 +346,7 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
     slide(tiles, () => {
       tiles = shuffled(tiles)
       board.append(...tiles.map(t => t.el))
-    })
+    }, true)
     save()
   })
   $('#restart-game').addEventListener('click', onRestart)
@@ -327,6 +356,15 @@ export function startGame(root, { categories }, { progress, onProgress, onNewGam
   $('#share-results').addEventListener('click', () =>
     share(['Connections', ...guessRows()].join('\n'), url, 'Results copied!'))
   updateControls()
+
+  if (!progress) {
+    save() // so a refresh keeps this layout and skips the deal
+    tiles.forEach((t, i) => animate(t.el, [
+      { opacity: 0, transform: 'translateY(24px) scale(.8)' },
+      { opacity: 1, transform: 'translateY(-3px) scale(1.02)', offset: 0.7 },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 300, delay: i * 18 }))
+  }
 
   return () => {
     alive = false

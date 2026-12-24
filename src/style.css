@@ -278,3 +278,37 @@ main {
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+
+/* Flourishes */
+.confetti {
+  position: fixed;
+  z-index: 5;
+  width: 9px;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color), var(--ink) 10%); /* pale colours need a little help on the page */
+  pointer-events: none;
+}
+.heart-half { position: fixed; z-index: 5; transition: none; pointer-events: none; }
+.heart-half.left { clip-path: polygon(0 0, 50% 0, 42% 35%, 58% 55%, 46% 75%, 50% 100%, 0 100%); }
+.heart-half.right { clip-path: polygon(100% 0, 50% 0, 42% 35%, 58% 55%, 46% 75%, 50% 100%, 100% 100%); }
+
+.hearts.last .heart:not(.used) { animation: heartbeat 1.8s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%, 40%, 100% { transform: none; }
+  10%, 30% { transform: scale(1.14); }
+  20% { transform: scale(1.03); }
+}
+
+/* One glint across a bar that has just been solved */
+.solved.fresh { position: relative; overflow: hidden; }
+.solved.fresh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .6) 50%, transparent 58%);
+  transform: translateX(-100%);
+  animation: glint .8s .35s ease-in-out;
+  pointer-events: none;
+}
+@keyframes glint { to { transform: translateX(100%); } }
